@@ -16,13 +16,16 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_INCREMENTAL_TIMES,
     CONF_RETAIN,
+    CONF_TIDY_AGE_DAYS,
     CONF_TIDY_TIMES,
     CONF_TIMES,
     DEFAULT_INCREMENTAL_TIMES,
     DEFAULT_RETAIN,
+    DEFAULT_TIDY_AGE_DAYS,
     DEFAULT_TIDY_TIMES,
     DEFAULT_TIMES,
     DOMAIN,
+    MAX_TIDY_AGE_DAYS,
 )
 from .util import parse_times, validate_optional_times, validate_times
 
@@ -56,6 +59,14 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
                 CONF_TIDY_TIMES,
                 default=defaults.get(CONF_TIDY_TIMES, ",".join(DEFAULT_TIDY_TIMES)),
             ): TextSelector(),
+            vol.Required(
+                CONF_TIDY_AGE_DAYS,
+                default=defaults.get(CONF_TIDY_AGE_DAYS, DEFAULT_TIDY_AGE_DAYS),
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=0, max=MAX_TIDY_AGE_DAYS, step=1, mode=NumberSelectorMode.BOX
+                )
+            ),
         }
     )
 
@@ -87,6 +98,7 @@ def _validate_user_input(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_INCREMENTAL_TIMES: incremental_times,
         CONF_RETAIN: int(user_input[CONF_RETAIN]),
         CONF_TIDY_TIMES: tidy_times,
+        CONF_TIDY_AGE_DAYS: int(user_input[CONF_TIDY_AGE_DAYS]),
     }
 
 

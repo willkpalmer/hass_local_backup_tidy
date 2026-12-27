@@ -15,15 +15,16 @@ from .backup import EsphomeDirNotFound, async_do_backup
 from .const import (
     CONF_INCREMENTAL_TIMES,
     CONF_RETAIN,
+    CONF_TIDY_AGE_DAYS,
     CONF_TIDY_TIMES,
     CONF_TIMES,
     DEFAULT_INCREMENTAL_TIMES,
     DEFAULT_RETAIN,
+    DEFAULT_TIDY_AGE_DAYS,
     DEFAULT_TIDY_TIMES,
     DEFAULT_TIMES,
     DOMAIN,
     SERVICE_BACKUP_NOW,
-    TIDY_MIN_AGE_DAYS,
 )
 from .tidy import TidyResult, async_do_tidy
 from .util import parse_times
@@ -59,11 +60,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     def _make_run_tidy(delete_all: bool):
         async def _run_tidy(_now=None, notify: bool = False) -> None:
-            result = await async_do_tidy(hass, delete_all=delete_all)
+            options = {**entry.data, **entry.options}
+            age_days = int(options.get(CONF_TIDY_AGE_DAYS, DEFAULT_TIDY_AGE_DAYS))
+            result = await async_do_tidy(
+                hass, delete_all=delete_all, min_age_days=age_days
+            )
             kind = "all" if delete_all else "old"
             _LOGGER.info("Tidy up deleted %d %s .bak file(s)", len(result.deleted), kind)
             if notify:
-                _notify_tidy_result(hass, result, delete_all)
+                _notify_tidy_result(hass, result, delete_all, age_days)
 
         return _run_tidy
 
@@ -114,7 +119,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-def _notify_tidy_result(hass: HomeAssistant, result: TidyResult, delete_all: bool) -> None:
+def _notify_tidy_result(
+    hass: HomeAssistant, result: TidyResult, delete_all: bool, age_days: int
+) -> None:
     """Show a persistent notification summarising a button-triggered tidy-up."""
     config_dir = Path(hass.config.path())
 
@@ -131,8 +138,11 @@ def _notify_tidy_result(hass: HomeAssistant, result: TidyResult, delete_all: boo
         message += "."
     else:
         title = "Tidy up complete"
-        days = "day" if TIDY_MIN_AGE_DAYS == 1 else "days"
-        message += f" dated more than {TIDY_MIN_AGE_DAYS} {days} ago."
+        if age_days == 0:
+            message += " dated before today."
+        else:
+            days = "day" if age_days == 1 else "days"
+            message += f" dated more than {age_days} {days} ago."
     if result.deleted:
         message += "\n\n" + _list(result.deleted)
     if result.failed:

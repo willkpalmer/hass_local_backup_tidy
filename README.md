@@ -40,7 +40,8 @@ Formerly **WP ESPHome Backup** — see
 - Optionally **tidies up** stray backup files left around `config/` — any
   file whose name contains `.bak-YYYY-MM-DD-` followed by more text (e.g.
   `configuration.yaml.bak-2026-10-24-120000`) and whose date is more than
-  1 day before the day of the run. See [Tidy up](#tidy-up).
+  a set number of days (1 by default) before the day of the run. See
+  [Tidy up](#tidy-up).
 - Fully configured through the Home Assistant UI (no YAML).
 - Adds **Backup now**, **Backup now (incremental)**, **Tidy up now** and
   **Delete all .bak files** button entities, plus a `local_backup_tidy.backup_now` service
@@ -79,6 +80,9 @@ Formerly **WP ESPHome Backup** — see
    - **Tidy-up times** — same format, optional. A [tidy up](#tidy-up) runs
      at each of these times; leave blank to disable scheduled tidy-ups. These
      may share times with backups.
+   - **Tidy-up age in days** — how old a `.bak` file's date must be before a
+     tidy up deletes it: more than this many days before today. Defaults to
+     `1`; `0` deletes anything dated before today.
 3. Options can be changed later from the integration's **Configure** button;
    the schedule reloads automatically.
 
@@ -124,9 +128,10 @@ exactly as they were taken.
 
 Two buttons under the **WP Local Backup & Tidy** device run it:
 
-- **Tidy up now** — deletes only files whose `YYYY-MM-DD` is more than 1 day
-  before today, i.e. on the 26th, files dated the 24th or earlier go and
-  files dated the 25th or 26th stay. Files whose date isn't a real date
+- **Tidy up now** — deletes only files whose `YYYY-MM-DD` is more than the
+  **Tidy-up age in days** option before today. With the default of 1, on the
+  26th, files dated the 24th or earlier go and files dated the 25th or 26th
+  stay. Files whose date isn't a real date
   (e.g. `2026-13-40`) are left alone. Scheduled tidy-ups (the **Tidy-up
   times** option) do exactly the same.
 - **Delete all .bak files** — deletes **every** matching file, whatever its

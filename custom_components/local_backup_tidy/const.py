@@ -6,6 +6,7 @@ CONF_TIMES = "times"
 CONF_INCREMENTAL_TIMES = "incremental_times"
 CONF_RETAIN = "retain"
 CONF_TIDY_TIMES = "tidy_times"
+CONF_TIDY_AGE_DAYS = "tidy_age_days"
 
 DEFAULT_TIMES = ["02:00"]
 DEFAULT_INCREMENTAL_TIMES: list[str] = []
@@ -27,7 +28,8 @@ EXCLUDED_FILE_NAME = "claude.md"
 SERVICE_BACKUP_NOW = "backup_now"
 
 # A scheduled/"Tidy up now" run only deletes .bak-YYYY-MM-DD-* files dated
-# more than this many days before today.
-TIDY_MIN_AGE_DAYS = 1
+# more than this many days before today. Configurable in the options.
+DEFAULT_TIDY_AGE_DAYS = 1
+MAX_TIDY_AGE_DAYS = 3650
 
 TIME_RE = r"^([01]\d|2[0-3]):([0-5]\d)$"
