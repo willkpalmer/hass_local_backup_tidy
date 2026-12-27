@@ -16,6 +16,10 @@ Formerly **WP ESPHome Backup** — see
   `config/local_backup_tidy/yyyy-mm-dd/hhmm` — one folder per day, holding one
   subfolder per backup taken that day, named with its time. If two backups
   land in the same minute, the later one gets a suffix (e.g. `1430_2`).
+- Files named `CLAUDE.md`, and copies named `CLAUDE.md.*` (e.g.
+  `CLAUDE.md.bak-2026-12-27-preaudit`), are left out of the backup at any depth
+  in `config/esphome`, in any mix of upper and lower case. Backups made before
+  0.12.0 keep theirs until they're pruned.
 - Each backup also includes a `00-HAOS-YAML` subfolder holding copies of
   every YAML file (`*.yaml` / `*.yml`) in the root of `config/` — e.g.
   `configuration.yaml`, `automations.yaml`, `secrets.yaml`. Subfolders of
@@ -150,6 +154,8 @@ logs the number of files deleted at info level.
   `00-HAOS-YAML` subfolder, whose files belong in `config/`) — this holds for
   incremental backups too, since hardlinked files are indistinguishable
   from copies when read or restored.
+- Backups don't contain `CLAUDE.md` files, so keep your existing ones if you
+  replace the `esphome` folder with a backup.
 - If the very first backup ever created is an incremental one (nothing to
   link against yet), or a hardlink can't be created (e.g. `config` is on a
   network share that doesn't support them), that run/file falls back to a

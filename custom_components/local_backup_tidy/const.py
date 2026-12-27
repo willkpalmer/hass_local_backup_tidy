@@ -20,6 +20,9 @@ BACKUP_DAY_FORMAT = "%Y-%m-%d"
 BACKUP_TIME_FORMAT = "%H%M"
 HA_YAML_DIR_NAME = "00-HAOS-YAML"
 YAML_SUFFIXES = (".yaml", ".yml")
+# Files left out of the esphome backup, along with copies such as
+# "<name>.bak-...". Lower case: names are matched case-insensitively.
+EXCLUDED_FILE_NAME = "claude.md"
 
 SERVICE_BACKUP_NOW = "backup_now"
 

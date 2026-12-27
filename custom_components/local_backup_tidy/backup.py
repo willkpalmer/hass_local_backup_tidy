@@ -16,6 +16,7 @@ from .const import (
     BACKUP_DIR_NAME,
     BACKUP_TIME_FORMAT,
     ESPHOME_DIR_NAME,
+    EXCLUDED_FILE_NAME,
     HA_YAML_DIR_NAME,
     LEGACY_BACKUP_DIR_NAME,
     YAML_SUFFIXES,
@@ -65,7 +66,7 @@ def _do_backup_sync(config_dir: Path, retain: int, incremental: bool) -> Path:
         _copy_or_link_tree(esphome_dir, dest, prev_dir)
     else:
         _LOGGER.debug("Backing up %s to %s (full)", esphome_dir, dest)
-        shutil.copytree(esphome_dir, dest)
+        shutil.copytree(esphome_dir, dest, ignore=_ignore_excluded)
 
     _backup_root_yaml(config_dir, dest / HA_YAML_DIR_NAME, prev_dir)
 
@@ -81,6 +82,20 @@ def _migrate_legacy_backup_root(legacy_root: Path, backup_root: Path) -> None:
         legacy_root.rename(backup_root)
 
 
+def _is_excluded(filename: str) -> bool:
+    """Return True for CLAUDE.md and its CLAUDE.md.* copies, in any case."""
+    name = filename.lower()
+    return name == EXCLUDED_FILE_NAME or name.startswith(f"{EXCLUDED_FILE_NAME}.")
+
+
+def _ignore_excluded(directory: str, names: list[str]) -> set[str]:
+    """copytree "ignore" callback: skip excluded files, but never folders."""
+    return {
+        name for name in names
+        if _is_excluded(name) and not os.path.isdir(os.path.join(directory, name))
+    }
+
+
 def _copy_or_link_tree(src_dir: Path, dest_dir: Path, prev_dir: Path) -> None:
     """Copy src_dir to dest_dir, hardlinking files that are unchanged from prev_dir."""
     for root, _dirs, files in os.walk(src_dir):
@@ -89,6 +104,8 @@ def _copy_or_link_tree(src_dir: Path, dest_dir: Path, prev_dir: Path) -> None:
         dest_root.mkdir(parents=True, exist_ok=True)
 
         for filename in files:
+            if _is_excluded(filename):
+                continue
             _copy_or_link_file(
                 Path(root) / filename,
                 dest_root / filename,
